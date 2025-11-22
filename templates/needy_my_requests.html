@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header gradient-bg text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-list me-2"></i>Мои запросы на помощь</h4>
+                <a href="/needy/create-request" class="btn btn-light">
+                    <i class="fas fa-plus me-2"></i>Новый запрос
+                </a>
+            </div>
+            <div class="card-body">
+
+                {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Название запроса</th>
+                                <th>Категория</th>
+                                <th>Срочность</th>
+                                <th>Статус</th>
+                                <th>Откликов</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                            <tr>
+                                <td>
+                                    <strong>{{ request.title }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ request.description[:100] }}{% if request.description|length > 100 %}...{% endif %}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">
+                                        {% if request.category == 'food' %}🍎 Питание
+                                        {% elif request.category == 'medicine' %}💊 Медицина
+                                        {% elif request.category == 'clothes' %}👕 Одежда
+                                        {% elif request.category == 'money' %}💰 Финансы
+                                        {% elif request.category == 'housing' %}🏠 Жилье
+                                        {% elif request.category == 'education' %}🎓 Образование
+                                        {% else %}❓ Другое{% endif %}
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if request.urgency == 'urgent' %}
+                                        <span class="badge bg-warning">🟡 Срочно</span>
+                                    {% elif request.urgency == 'critical' %}
+                                        <span class="badge bg-danger">🔴 Критично</span>
+                                    {% else %}
+                                        <span class="badge bg-success">🟢 Обычно</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if request.status == 'active' %}
+                                        <span class="badge bg-success"><i class="fas fa-play me-1"></i>Активен</span>
+                                    {% elif request.status == 'completed' %}
+                                        <span class="badge bg-secondary"><i class="fas fa-check me-1"></i>Завершен</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">{{ request.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">{{ request.response_count or 0 }}</span>
+                                </td>
+                                <td>{{ request.created_at[:16] }}</td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if request.status == 'active' %}
+                                            <a href="/needy/close-request/{{ request.id }}" class="btn btn-outline-danger"
+                                               onclick="return confirm('Вы уверены, что хотите закрыть запрос?')">
+                                                <i class="fas fa-stop me-1"></i>Закрыть
+                                            </a>
+                                        {% endif %}
+                                        <a href="/needy/responses?request_id={{ request.id }}" class="btn btn-outline-primary">
+                                            <i class="fas fa-eye me-1"></i>Отклики
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <div class="feature-icon text-muted mb-3">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h5>У вас пока нет запросов</h5>
+                    <p class="text-muted">Создайте первый запрос на помощь, чтобы благотворители и фонды могли вам помочь</p>
+                    <a href="/needy/create-request" class="btn btn-primary mt-3">
+                        <i class="fas fa-plus me-2"></i>Создать запрос
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-10">
+        <div class="card">
+            <div class="card-header gradient-bg text-white">
+                <h4 class="mb-0"><i class="fas fa-edit me-2"></i>Создать запрос на помощь</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <div class="mb-4">
+                                <label for="title" class="form-label fw-semibold">
+                                    <i class="fas fa-heading me-2"></i>Название запроса *
+                                </label>
+                                <input type="text" class="form-control form-control-lg" id="title" name="title" required 
+                                       placeholder="Например: Нужна помощь с продуктами питания">
+                            </div>
+                            
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-semibold">
+                                    <i class="fas fa-align-left me-2"></i>Описание ситуации *
+                                </label>
+                                <textarea class="form-control" id="description" name="description" rows="6" required
+                                          placeholder="Подробно опишите вашу ситуацию, какую помощь вы надеетесь получить, и почему это важно для вас..."></textarea>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="text-primary"><i class="fas fa-lightbulb me-2"></i>Советы</h6>
+                                    <ul class="small text-muted">
+                                        <li>Будьте конкретны в описании</li>
+                                        <li>Укажите сроки, если важно</li>
+                                        <li>Опишите вашу ситуацию честно</li>
+                                        <li>Укажите контакты для связи</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="category" class="form-label fw-semibold">
+                                    <i class="fas fa-tags me-2"></i>Категория помощи *
+                                </label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="">Выберите категорию</option>
+                                    <option value="food">🍎 Продукты питания</option>
+                                    <option value="medicine">💊 Лекарства и лечение</option>
+                                    <option value="clothes">👕 Одежда и обувь</option>
+                                    <option value="money">💰 Финансовая помощь</option>
+                                    <option value="housing">🏠 Жилье и коммуналка</option>
+                                    <option value="education">🎓 Образование</option>
+                                    <option value="transport">🚗 Транспорт</option>
+                                    <option value="other">❓ Другое</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="mb-4">
+                                <label for="urgency" class="form-label fw-semibold">
+                                    <i class="fas fa-clock me-2"></i>Срочность
+                                </label>
+                                <select class="form-select" id="urgency" name="urgency">
+                                    <option value="normal">🟢 Обычная - в течение недели</option>
+                                    <option value="urgent">🟡 Срочная - в течение 2-3 дней</option>
+                                    <option value="critical">🔴 Критическая - требуется немедленно</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="contact_info" class="form-label fw-semibold">
+                            <i class="fas fa-address-book me-2"></i>Контакты для связи *
+                        </label>
+                        <input type="text" class="form-control" id="contact_info" name="contact_info" required
+                               placeholder="Телефон, email или другие способы связи">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg py-3 fw-semibold">
+                            <i class="fas fa-paper-plane me-2"></i>Опубликовать запрос
+                        </button>
+                        <a href="/needy/my-requests" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Вернуться к моим запросам
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

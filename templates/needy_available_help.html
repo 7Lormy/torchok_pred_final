@@ -1,0 +1,335 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header gradient-bg text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0"><i class="fas fa-search me-2"></i>Доступная помощь</h4>
+                <div>
+                    <a href="/needy/create-request" class="btn btn-light me-2">
+                        <i class="fas fa-plus me-2"></i>Создать запрос
+                    </a>
+                    <a href="/needy/my-requests" class="btn btn-outline-light">
+                        <i class="fas fa-list me-2"></i>Мои запросы
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+
+                <!-- Предложения помощи от благотворителей -->
+                <div class="mb-5">
+                    <h5 class="text-success mb-4">
+                        <i class="fas fa-hand-holding-heart me-2"></i>Предложения помощи от благотворителей
+                    </h5>
+
+                    {% if donor_offers %}
+                    <div class="row">
+                        {% for offer in donor_offers %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 border-success">
+                                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">{{ offer.title }}</h6>
+                                    <span class="badge bg-light text-success">
+                                        {% if offer.help_type == 'one_time' %}
+                                            Разовая
+                                        {% elif offer.help_type == 'regular' %}
+                                            Регулярная
+                                        {% elif offer.help_type == 'consultation' %}
+                                            Консультация
+                                        {% else %}
+                                            Другое
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ offer.description }}</p>
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-tag me-2"></i>Категория:</strong>
+                                        {% if offer.category == 'food' %}🍎 Продукты
+                                        {% elif offer.category == 'medicine' %}💊 Лекарства
+                                        {% elif offer.category == 'clothes' %}👕 Одежда
+                                        {% elif offer.category == 'money' %}💰 Финансы
+                                        {% elif offer.category == 'housing' %}🏠 Жилье
+                                        {% elif offer.category == 'education' %}🎓 Образование
+                                        {% else %}❓ Другое{% endif %}
+                                    </div>
+                                    {% if offer.amount %}
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-money-bill-wave me-2"></i>Сумма:</strong>
+                                        <span class="text-success fw-bold">{{ offer.amount }} ₽</span>
+                                    </div>
+                                    {% endif %}
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-user me-2"></i>От:</strong> {{ offer.full_name }}
+                                    </div>
+                                    <small class="text-muted">
+                                        <i class="fas fa-clock me-1"></i>Опубликовано: {{ offer.created_at[:16] }}
+                                    </small>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn btn-success btn-sm respond-btn"
+                                            data-offer-id="{{ offer.id }}"
+                                            data-offer-title="{{ offer.title }}"
+                                            data-offer-author="{{ offer.full_name }}"
+                                            data-offer-author-id="{{ offer.user_id }}"
+                                            data-responder-type="needy">
+                                        <i class="fas fa-reply me-1"></i>Откликнуться
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <div class="feature-icon text-muted mb-2">
+                            <i class="fas fa-hand-holding-heart"></i>
+                        </div>
+                        <p class="text-muted">Пока нет активных предложений помощи от благотворителей</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Программы помощи от фондов -->
+                <div class="mb-5">
+                    <h5 class="text-warning mb-4">
+                        <i class="fas fa-hands me-2"></i>Программы помощи от фондов
+                    </h5>
+
+                    {% if fund_programs %}
+                    <div class="row">
+                        {% for program in fund_programs %}
+                        <div class="col-md-6 mb-4">
+                            <div class="card h-100 border-warning">
+                                <div class="card-header bg-warning text-dark d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0">{{ program.title }}</h6>
+                                    {% if program.target_amount %}
+                                    <span class="badge bg-dark">
+                                        Цель: {{ program.target_amount }} ₽
+                                    </span>
+                                    {% endif %}
+                                </div>
+                                <div class="card-body">
+                                    <p class="card-text">{{ program.description }}</p>
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-tag me-2"></i>Категория:</strong>
+                                        {% if program.category == 'food' %}🍎 Питание
+                                        {% elif program.category == 'medicine' %}💊 Медицина
+                                        {% elif program.category == 'clothes' %}👕 Одежда
+                                        {% elif program.category == 'money' %}💰 Финансы
+                                        {% elif program.category == 'housing' %}🏠 Жилье
+                                        {% elif program.category == 'education' %}🎓 Образование
+                                        {% else %}❓ Другое{% endif %}
+                                    </div>
+                                    <div class="mb-2">
+                                        <strong><i class="fas fa-building me-2"></i>Фонд:</strong> {{ program.full_name }}
+                                    </div>
+                                    {% if program.target_amount %}
+                                    <div class="progress mb-2" style="height: 10px;">
+                                        <div class="progress-bar bg-warning"
+                                             style="width: {{ (program.current_amount / program.target_amount * 100) if program.target_amount > 0 else 0 }}%">
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">
+                                        Собрано {{ program.current_amount }} ₽ из {{ program.target_amount }} ₽
+                                    </small>
+                                    {% endif %}
+                                    {% if program.contact_info %}
+                                    <div class="mt-2">
+                                        <strong><i class="fas fa-phone me-2"></i>Контакты:</strong> {{ program.contact_info }}
+                                    </div>
+                                    {% endif %}
+                                    <small class="text-muted d-block mt-2">
+                                        <i class="fas fa-clock me-1"></i>Создано: {{ program.created_at[:16] }}
+                                    </small>
+                                </div>
+                                <div class="card-footer">
+                                    <button class="btn btn-warning btn-sm respond-btn"
+                                            data-program-id="{{ program.id }}"
+                                            data-program-title="{{ program.title }}"
+                                            data-program-author="{{ program.full_name }}"
+                                            data-program-author-id="{{ program.user_id }}"
+                                            data-responder-type="needy">
+                                        <i class="fas fa-reply me-1"></i>Откликнуться
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-3">
+                        <div class="feature-icon text-muted mb-2">
+                            <i class="fas fa-hands"></i>
+                        </div>
+                        <p class="text-muted">Пока нет активных программ помощи от фондов</p>
+                    </div>
+                    {% endif %}
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно для отклика -->
+<div class="modal fade" id="respondModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Отклик на предложение помощи</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="respondForm">
+                <input type="hidden" name="responder_type" value="needy">
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Автор предложения получит ваши контактные данные для связи
+                    </div>
+
+                    <p><strong>Предложение:</strong> <span id="modalOfferTitle" class="text-primary"></span></p>
+                    <p><strong>Автор:</strong> <span id="modalOfferAuthor"></span></p>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ваше сообщение автору *</label>
+                        <textarea class="form-control" name="message" rows="4" required
+                                  placeholder="Опишите вашу ситуацию и как эта помощь может вам помочь..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ваши контактные данные для связи *</label>
+                        <input type="text" class="form-control" name="responder_contact" required
+                               placeholder="Телефон, email или другие способы связи с вами"
+                               value="{{ session.get('contact_info', '') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ваше имя *</label>
+                        <input type="text" class="form-control" name="responder_name" required
+                               placeholder="Как к вам обращаться"
+                               value="{{ session.get('full_name', '') }}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Отмена</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-paper-plane me-1"></i>Отправить отклик
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const modal = new bootstrap.Modal(document.getElementById('respondModal'));
+    let currentOfferId = null;
+    let currentAuthorId = null;
+    let currentType = null; // 'offer' или 'program'
+
+    // Обработчик для всех кнопок отклика
+    document.querySelectorAll('.respond-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            currentOfferId = this.getAttribute('data-offer-id') || this.getAttribute('data-program-id');
+            currentAuthorId = this.getAttribute('data-offer-author-id') || this.getAttribute('data-program-author-id');
+            const title = this.getAttribute('data-offer-title') || this.getAttribute('data-program-title');
+            const author = this.getAttribute('data-offer-author') || this.getAttribute('data-program-author');
+            currentType = this.getAttribute('data-offer-id') ? 'offer' : 'program';
+
+            document.getElementById('modalOfferTitle').textContent = title;
+            document.getElementById('modalOfferAuthor').textContent = author;
+
+            modal.show();
+        });
+    });
+
+    // Обработчик отправки формы
+    document.getElementById('respondForm').addEventListener('submit', function(event) {
+        event.preventDefault();
+
+        if (!currentOfferId || !currentAuthorId) {
+            alert('Ошибка: Недостаточно данных для отправки отклика');
+            return;
+        }
+
+        const formData = new FormData(this);
+
+        // Добавляем дополнительные данные
+        formData.append('target_id', currentOfferId);
+        formData.append('author_id', currentAuthorId);
+        formData.append('type', currentType);
+
+        // Показываем индикатор загрузки
+        const submitBtn = this.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Отправка...';
+        submitBtn.disabled = true;
+
+        const url = `/needy/respond-to-offer/${currentOfferId}/${currentType === 'offer' ? 'donor' : 'fund'}`;
+
+        fetch(url, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('✅ Ваш отклик успешно отправлен! Автор получит ваши контактные данные и свяжется с вами.');
+                modal.hide();
+                this.reset();
+                currentOfferId = null;
+                currentAuthorId = null;
+                currentType = null;
+
+                // Обновляем страницу через 2 секунды
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+            } else {
+                alert('❌ Ошибка: ' + data.message);
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('❌ Произошла ошибка при отправке отклика. Пожалуйста, попробуйте еще раз.');
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Обработчик закрытия модального окна
+    document.getElementById('respondModal').addEventListener('hidden.bs.modal', function () {
+        document.getElementById('respondForm').reset();
+        currentOfferId = null;
+        currentAuthorId = null;
+        currentType = null;
+    });
+});
+</script>
+
+<style>
+.respond-btn {
+    transition: all 0.3s ease;
+}
+
+.respond-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+.progress {
+    background-color: #e9ecef;
+    border-radius: 5px;
+}
+
+.progress-bar {
+    border-radius: 5px;
+    transition: width 0.6s ease;
+}
+</style>
+{% endblock %}
